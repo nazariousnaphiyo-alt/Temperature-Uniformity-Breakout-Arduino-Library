@@ -59,7 +59,7 @@ void TempUniformity::updateUserInterface(){
  }
  if(!_analysis.warmupResult().running){
   if(_board.takeDown()&&_page==3)setTargetTemperature(_targetC-0.1f,_toleranceC);
-  if(_board.takeUp()&&_page==2)setTargetTemperature(_targetC+0.1f,_toleranceC);
+  if(_board.takeUp()&&_page==3)setTargetTemperature(_targetC+0.1f,_toleranceC);
  }else{_board.takeDown();_board.takeUp();}
  TU::SensorConfig c[TU::MAX_SENSORS];TU::SensorReading r[TU::MAX_SENSORS];uint8_t n=_sensors.count();
  if(copySnapshot(c,r)){
