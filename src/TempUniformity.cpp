@@ -52,13 +52,13 @@ const TU::WarmupResult &TempUniformity::warmupResult()const{return _analysis.war
 void TempUniformity::updateUserInterface(){
  _board.updateButtons();
  if(_board.takeOk()){
-  if(_page==2){
+  if(_page==3){
    if(_analysis.warmupResult().running){stopWarmup();_board.endLog();}
    else if(startWarmup()&&_board.sdAvailable())_board.beginLog();
-  }else _page=(_page+1)%3;
+  }else _page=(_page+1)%4;
  }
  if(!_analysis.warmupResult().running){
-  if(_board.takeDown()&&_page==2)setTargetTemperature(_targetC-0.1f,_toleranceC);
+  if(_board.takeDown()&&_page==3)setTargetTemperature(_targetC-0.1f,_toleranceC);
   if(_board.takeUp()&&_page==2)setTargetTemperature(_targetC+0.1f,_toleranceC);
  }else{_board.takeDown();_board.takeUp();}
  TU::SensorConfig c[TU::MAX_SENSORS];TU::SensorReading r[TU::MAX_SENSORS];uint8_t n=_sensors.count();
@@ -66,7 +66,7 @@ void TempUniformity::updateUserInterface(){
   const TU::WarmupResult &w=_analysis.warmupResult();
   if(_board.isLogging()&&(uint32_t)(millis()-_lastLogMs)>=1000){_board.logSample(millis(),_targetC,_toleranceC,c,r,_assessments,n,_stats,w);_lastLogMs=millis();}
   if(_board.isLogging()&&(w.stable||w.timedOut))_board.endLog();
-  if((uint32_t)(millis()-_lastRenderMs)>=500){_board.render(_page,c,r,n,_stats,w,_targetC,_toleranceC);_lastRenderMs=millis();}
+  if((uint32_t)(millis()-_lastRenderMs)>=500){_board.render(_page,c,r,_assessments,n,_stats,w,_targetC,_toleranceC);_lastRenderMs=millis();}
  }
 }
 uint8_t TempUniformity::sensorCount()const{return _sensors.count();}
