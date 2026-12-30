@@ -13,14 +13,13 @@ public:
  void updateButtons();
  bool takeOk(); bool takeDown(); bool takeUp();
  bool beginLog(); void endLog(); bool isLogging()const; bool sdAvailable()const;
- void logSample(uint32_t elapsedMs,float target,float tolerance,const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w);
+ void logSample(uint32_t elapsedMs,float target,float tolerance,const TU::SensorConfig *c,const TU::SensorReading *r,const TU::SensorAssessment *a,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w);
  void render(uint8_t page,const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w,float target,float tolerance);
 private:
  SSD1306AsciiWire _oled;
  File _log;
- bool _sdReady,_logging,_ok,_down,_up;
- bool _lastOk,_lastDown,_lastUp;
- uint32_t _lastDebounce;
+ bool _sdReady,_logging,_ok,_down,_up,_lastOk,_lastDown,_lastUp;
+ uint32_t _lastDebounce,_logStartedMs;
  bool pressed(uint8_t pin,bool &lastState);
 };
 #endif
