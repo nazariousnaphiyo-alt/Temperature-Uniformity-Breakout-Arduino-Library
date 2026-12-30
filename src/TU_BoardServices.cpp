@@ -5,7 +5,7 @@ TU_BoardServices::TU_BoardServices():_sdReady(false),_logging(false),_ok(false),
 bool TU_BoardServices::begin(){
  pinMode(TUBoard::BUTTON_1,INPUT_PULLUP);pinMode(TUBoard::BUTTON_2,INPUT_PULLUP);pinMode(TUBoard::BUTTON_3,INPUT_PULLUP);
  Wire.begin();_oled.begin(&Adafruit128x64,0x3C);_oled.setFont(Adafruit5x7);_oled.clear();_oled.println(F("Temp Uniformity"));
- _sdReady=SD.begin(TUBoard::SD_CS);return _sdReady;
+ _sdReady=SD.begin(TUBoard::SD_CS);return true;
 }
 bool TU_BoardServices::pressed(uint8_t pin,bool &last){bool now=digitalRead(pin)==LOW;bool edge=now&&!last;last=now;return edge;}
 void TU_BoardServices::updateButtons(){
@@ -17,8 +17,7 @@ bool TU_BoardServices::takeOk(){bool v=_ok;_ok=false;return v;}
 bool TU_BoardServices::takeDown(){bool v=_down;_down=false;return v;}
 bool TU_BoardServices::takeUp(){bool v=_up;_up=false;return v;}
 bool TU_BoardServices::beginLog(){
- if(!_sdReady)return false;
- if(_logging)return true;
+ if(!_sdReady)return false;if(_logging)return true;
  _log=SD.open("TEMPLOG.CSV",FILE_WRITE);if(!_log)return false;
  if(_log.size()==0)_log.println(F("ms,target_C,tolerance_C,sensor_id,role,location,temp_C,raw_adc,status,min_C,max_C,avg_C,spread_C,warmup_ms,stable"));
  _logging=true;return true;
@@ -41,19 +40,20 @@ void TU_BoardServices::logSample(uint32_t ms,float target,float tol,const TU::Se
 void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w,float target,float tol){
  _oled.clear();_oled.setCursor(0,0);
  if(page==0){
-  _oled.println(F("TEMPERATURE UNIFORMITY"));
+  _oled.println(F("TEMP UNIFORMITY"));
   _oled.print(F("Target: "));_oled.print(target,1);_oled.print(F(" +/- "));_oled.println(tol,1);
-  if(s.valid){_oled.print(F("Avg: "));_oled.println(s.averageC,2);_oled.print(F("Min/Max: "));_oled.print(s.minimumC,1);_oled.print('/');_oled.println(s.maximumC,1);_oled.print(F("Spread: "));_oled.println(s.spreadC,2);}else _oled.println(F("No valid chamber data"));
-  _oled.print(F("Test: "));_oled.println(w.running?F("RUNNING"):(w.stable?F("STABLE"):F("IDLE")));
-  _oled.print(F("SD: "));_oled.println(_logging?F("LOGGING"):( _sdReady?F("READY"):F("NO CARD")));
+  if(s.valid){_oled.print(F("Avg: "));_oled.println(s.averageC,2);_oled.print(F("Min/Max: "));_oled.print(s.minimumC,1);_oled.print('/');_oled.println(s.maximumC,1);_oled.print(F("Spread: "));_oled.println(s.spreadC,2);}else _oled.println(F("No chamber data"));
+  _oled.print(F("Test: "));_oled.println(w.running?F("RUNNING"):(w.stable?F("STABLE"):(w.timedOut?F("TIMEOUT"):F("IDLE"))));
+  _oled.print(F("SD: "));_oled.println(_logging?F("LOGGING"):(_sdReady?F("READY"):F("NO CARD")));
  }else if(page==1){
   _oled.println(F("SENSOR READINGS"));
   for(uint8_t i=0;i<n&&i<6;++i){_oled.print(c[i].location);_oled.print(':');if(r[i].valid){_oled.print(r[i].temperatureC,1);_oled.println(F(" C"));}else _oled.println(F("FAULT"));}
  }else{
-  _oled.println(F("THERMAL RESPONSE"));
-  _oled.print(F("Elapsed s: "));_oled.println(w.elapsedMs/1000);
-  _oled.print(F("First target s: "));_oled.println(w.targetReached?w.timeToFirstTargetMs/1000:0);
-  _oled.print(F("Stable: "));_oled.println(w.stable?F("YES"):(w.timedOut?F("TIMEOUT"):F("NO")));
-  _oled.print(F("Spread: "));_oled.println(w.stabilitySpreadC,2);
+  _oled.println(F("TEST SETTINGS"));
+  _oled.print(F("Target: "));_oled.println(target,1);
+  _oled.print(F("Tolerance: +/-"));_oled.println(tol,1);
+  _oled.println(F("UP/DOWN: adjust"));
+  _oled.println(F("OK: start/stop"));
+  _oled.print(F("Elapsed: "));_oled.println(w.elapsedMs/1000);
  }
 }
