@@ -18,7 +18,9 @@ bool TU_TemperatureEngine::convertNtc(uint16_t rawADC, uint16_t adcMax,
                                       TU::SensorStatus &status) {
   if (adcMax == 0 || rawADC > adcMax ||
       config.nominalResistanceOhms <= 0.0f || config.beta <= 0.0f ||
-      config.seriesResistanceOhms <= 0.0f) {
+      config.nominalTemperatureC <= -273.15f ||
+      config.seriesResistanceOhms <= 0.0f ||
+      (config.divider != TU::NTC_TO_GND && config.divider != TU::NTC_TO_VCC)) {
     status = TU::SENSOR_INVALID_CONFIGURATION;
     return false;
   }
@@ -68,8 +70,10 @@ bool TU_TemperatureEngine::convertNtc(uint16_t rawADC, uint16_t adcMax,
 bool TU_TemperatureEngine::update() {
   if (!_mux.isReady()) return false;
 
-  bool allReadingsAcquired = true;
   const uint8_t count = _sensors.count();
+  if (count == 0) return false;
+
+  bool allReadingsAcquired = true;
 
   for (uint8_t i = 0; i < count; ++i) {
     TU::SensorConfig config;
