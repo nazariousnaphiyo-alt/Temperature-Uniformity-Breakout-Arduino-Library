@@ -28,14 +28,14 @@ bool TU_BoardServices::sdAvailable()const{return _sdReady;}
 void TU_BoardServices::logSample(uint32_t ms,float target,float tol,const TU::SensorConfig *c,const TU::SensorReading *r,const TU::SensorAssessment *a,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w){
  if(!_logging||!_log)return;
  for(uint8_t i=0;i<n;++i){
-  _log.print(ms);_log.print(',');_log.print(target,2);_log.print(',');_log.print(tol,2);_log.print(',');
+  _log.print(ms-_logStartedMs);_log.print(',');_log.print(target,2);_log.print(',');_log.print(tol,2);_log.print(',');
   _log.print((uint8_t)c[i].sensorId+1);_log.print(',');_log.print(c[i].role==TU::SENSOR_AMBIENT?F("ambient"):F("chamber"));_log.print(',');
   _log.print(c[i].location);_log.print(',');if(r[i].valid)_log.print(r[i].temperatureC,2);_log.print(',');
   _log.print(r[i].rawADC);_log.print(',');_log.print((uint8_t)r[i].status);_log.print(',');
   if(a[i].valid){_log.print(a[i].deviationFromAverageC,2);_log.print(',');_log.print(a[i].deviationFromTargetC,2);_log.print(',');_log.print(a[i].withinTarget?1:0);}else _log.print(F(",,,"));
   _log.print(',');
   if(s.valid){_log.print(s.minimumC,2);_log.print(',');_log.print(s.maximumC,2);_log.print(',');_log.print(s.averageC,2);_log.print(',');_log.print(s.spreadC,2);}else _log.print(F(",,,"));
-  _log.print(',');_log.print(w.elapsedMs);_log.print(',');_log.println(w.stable?1:0);
+  _log.print(',');_log.print(w.elapsedMs);_log.print(',');_log.print(w.stable?1:0);_log.print(',');_log.print(w.maximumOvershootC,2);_log.print(',');_log.println(w.stabilitySpreadC,2);
  }
  _log.flush();
 }
@@ -56,6 +56,6 @@ void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::S
   _oled.print(F("Tolerance: +/-"));_oled.println(tol,1);
   _oled.println(F("UP/DOWN: adjust"));
   _oled.println(F("OK: start/stop"));
-  _oled.print(F("Elapsed: "));_oled.println(w.elapsedMs/1000);
+  _oled.print(F("Elapsed: "));_oled.println(w.elapsedMs/1000);\n  _oled.print(F("Overshoot: "));_oled.println(w.maximumOvershootC,1);
  }
 }
