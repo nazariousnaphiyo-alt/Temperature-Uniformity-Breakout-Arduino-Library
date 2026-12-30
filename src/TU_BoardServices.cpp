@@ -56,6 +56,7 @@ void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::S
   _oled.print(F("Tolerance: +/-"));_oled.println(tol,1);
   _oled.println(F("UP/DOWN: adjust"));
   _oled.println(F("OK: start/stop"));
-  _oled.print(F("Elapsed: "));_oled.println(w.elapsedMs/1000);\n  _oled.print(F("Overshoot: "));_oled.println(w.maximumOvershootC,1);
+  _oled.print(F("Elapsed: "));_oled.println(w.elapsedMs/1000);
+  _oled.print(F("Overshoot: "));_oled.println(w.maximumOvershootC,1);
  }
 }
