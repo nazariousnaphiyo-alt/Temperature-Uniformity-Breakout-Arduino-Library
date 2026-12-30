@@ -9,7 +9,7 @@ struct WarmupResult {
  bool running; bool targetReached; bool stable; bool timedOut;
  uint32_t elapsedMs; uint32_t timeToFirstTargetMs; uint32_t timeToStableMs;
  float initialAmbientC; float initialChamberC; float maximumChamberC;
- float ambientToChamberRiseC; float stabilitySpreadC;
+ float ambientToChamberRiseC; float stabilitySpreadC; float maximumOvershootC;
 };
 }
 class TU_Analysis {
