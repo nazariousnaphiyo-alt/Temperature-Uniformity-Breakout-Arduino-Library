@@ -48,9 +48,10 @@ void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::S
   _oled.print(F("Test: "));_oled.println(w.running?F("RUNNING"):(w.stable?F("STABLE"):(w.timedOut?F("TIMEOUT"):F("IDLE"))));
   _oled.print(F("SD: "));_oled.println(_logging?F("LOGGING"):(_sdReady?F("READY"):F("NO CARD")));
  }else if(page==1||page==2){
-  uint8_t first=page==1?0:5;uint8_t last=page==1?5:9;
   _oled.println(page==1?F("SENSORS 1-5"):F("SENSORS 6-9"));
-  for(uint8_t i=first;i<n&&i<last;++i){
+  for(uint8_t i=0;i<n;++i){
+   uint8_t physicalId=(uint8_t)c[i].sensorId;
+   if((page==1&&physicalId>=5)||(page==2&&physicalId<5))continue;
    _oled.print(c[i].location);_oled.print(':');
    if(r[i].valid){_oled.print(r[i].temperatureC,1);_oled.print('C');}
    else _oled.print(F("FAULT"));
