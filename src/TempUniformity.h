@@ -7,7 +7,6 @@
 #include "TU_TemperatureEngine.h"
 #include "TU_Analysis.h"
 #include "TU_BoardServices.h"
-
 class TempUniformity {
 public:
  TempUniformity();
@@ -23,7 +22,7 @@ public:
  bool calculateStatistics();
  const TU::ChamberStatistics &statistics()const;
  bool getAssessment(TU::SensorId sensor,TU::SensorAssessment &assessment)const;
- void startWarmup(uint32_t stabilityDurationMs=300000UL,uint32_t timeoutMs=7200000UL);
+ bool startWarmup(uint32_t stabilityDurationMs=300000UL,uint32_t timeoutMs=7200000UL);
  void stopWarmup();
  const TU::WarmupResult &warmupResult()const;
  void updateUserInterface();
@@ -46,6 +45,6 @@ private:
  TU::DividerOrientation _divider;
  bool _ntcParametersReady;
  uint8_t _page;
- uint32_t _lastRenderMs;
+ uint32_t _lastRenderMs,_lastLogMs;
 };
 #endif
