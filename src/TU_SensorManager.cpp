@@ -1,5 +1,6 @@
 #include "TU_SensorManager.h"
 #include <string.h>
+#include <math.h>
 
 TU_SensorManager::TU_SensorManager() : _count(0) {
   clear();
@@ -30,7 +31,10 @@ bool TU_SensorManager::addSensor(uint8_t muxChannel, TU::SensorRole role,
                                  float seriesResistanceOhms,
                                  TU::DividerOrientation divider) {
   if (_count >= TU::MAX_SENSORS || muxChannel > 15 || location == nullptr ||
-      nominalResistanceOhms <= 0.0f || beta <= 0.0f ||
+      location[0] == '\\0' || !isfinite(nominalResistanceOhms) ||
+      !isfinite(beta) || !isfinite(nominalTemperatureC) ||
+      !isfinite(seriesResistanceOhms) || nominalResistanceOhms <= 0.0f ||
+      beta <= 0.0f || nominalTemperatureC <= -273.15f ||
       seriesResistanceOhms <= 0.0f ||
       (role != TU::SENSOR_CHAMBER && role != TU::SENSOR_AMBIENT) ||
       (divider != TU::NTC_TO_GND && divider != TU::NTC_TO_VCC)) {
