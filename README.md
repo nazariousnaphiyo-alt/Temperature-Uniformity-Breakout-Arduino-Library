@@ -122,7 +122,7 @@ The sketch can print live sensor data and analysis results through the normal Ar
 - getReading() / getSensorConfig(): retrieve readings and sensor metadata.
 
 ## Build and validation
-The library targets Arduino Nano Every (megaAVR core) and depends on SSD1306Ascii. SD and Wire are provided by the Arduino core.
+The library targets Arduino Nano Every (megaAVR core) and depends on SSD1306Ascii and SD. Wire is provided by the Arduino core.
 
 GitHub Actions compiles the BasicSensorRead example for Nano Every. A successful CI compile is a software build check, not a substitute for validating the actual OLED controller/address, thermistor Beta, ADC calibration, SD module and PCB wiring on the physical board.
 
