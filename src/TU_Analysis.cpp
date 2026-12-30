@@ -39,7 +39,8 @@ void TU_Analysis::updateWarmup(uint32_t now,const TU::ChamberStatistics &s,float
  if(_timeoutMs>0&&_warmup.elapsedMs>=_timeoutMs){_warmup.timedOut=true;_warmup.running=false;return;}
  // A missing/faulted chamber sensor invalidates the stability observation.
  if(!s.valid||s.invalidCount>0){_inBand=false;_stableSinceMs=0;_warmup.stabilitySpreadC=NAN;return;}
- if(s.maximumC>_warmup.maximumChamberC)_warmup.maximumChamberC=s.maximumC;\n _warmup.maximumOvershootC=_warmup.maximumChamberC>_targetC?_warmup.maximumChamberC-_targetC:0.0f;
+ if(s.maximumC>_warmup.maximumChamberC)_warmup.maximumChamberC=s.maximumC;
+ _warmup.maximumOvershootC=_warmup.maximumChamberC>_targetC?_warmup.maximumChamberC-_targetC:0.0f;
  if(isfinite(ambient))_warmup.ambientToChamberRiseC=s.averageC-ambient;
  const bool inBand=s.minimumC>=_targetC-_toleranceC&&s.maximumC<=_targetC+_toleranceC;
  if(inBand){
