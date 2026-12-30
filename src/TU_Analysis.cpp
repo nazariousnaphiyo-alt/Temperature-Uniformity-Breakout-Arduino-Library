@@ -4,7 +4,7 @@ TU_Analysis::TU_Analysis():_targetC(0),_toleranceC(0),_stableMin(0),_stableMax(0
  _warmup.running=false;_warmup.targetReached=false;_warmup.stable=false;_warmup.timedOut=false;
  _warmup.elapsedMs=0;_warmup.timeToFirstTargetMs=0;_warmup.timeToStableMs=0;
  _warmup.initialAmbientC=NAN;_warmup.initialChamberC=NAN;_warmup.maximumChamberC=NAN;
- _warmup.ambientToChamberRiseC=NAN;_warmup.stabilitySpreadC=NAN;
+ _warmup.ambientToChamberRiseC=NAN;_warmup.stabilitySpreadC=NAN;_warmup.maximumOvershootC=NAN;
 }
 bool TU_Analysis::calculate(const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,float target,float tol,TU::ChamberStatistics &s,TU::SensorAssessment *a){
  s.valid=false;s.validCount=0;s.invalidCount=0;s.minimumC=INFINITY;s.maximumC=-INFINITY;s.averageC=0;s.spreadC=NAN;
@@ -31,7 +31,7 @@ void TU_Analysis::startWarmup(uint32_t now,float ambient,float chamber,float tar
  _warmup.running=true;_warmup.targetReached=false;_warmup.stable=false;_warmup.timedOut=false;
  _warmup.elapsedMs=0;_warmup.timeToFirstTargetMs=0;_warmup.timeToStableMs=0;
  _warmup.initialAmbientC=ambient;_warmup.initialChamberC=chamber;_warmup.maximumChamberC=chamber;
- _warmup.ambientToChamberRiseC=isfinite(ambient)?chamber-ambient:NAN;_warmup.stabilitySpreadC=NAN;
+ _warmup.ambientToChamberRiseC=isfinite(ambient)?chamber-ambient:NAN;_warmup.stabilitySpreadC=NAN;_warmup.maximumOvershootC=0.0f;
 }
 void TU_Analysis::updateWarmup(uint32_t now,const TU::ChamberStatistics &s,float ambient){
  if(!_warmup.running)return;
@@ -39,7 +39,7 @@ void TU_Analysis::updateWarmup(uint32_t now,const TU::ChamberStatistics &s,float
  if(_timeoutMs>0&&_warmup.elapsedMs>=_timeoutMs){_warmup.timedOut=true;_warmup.running=false;return;}
  // A missing/faulted chamber sensor invalidates the stability observation.
  if(!s.valid||s.invalidCount>0){_inBand=false;_stableSinceMs=0;_warmup.stabilitySpreadC=NAN;return;}
- if(s.maximumC>_warmup.maximumChamberC)_warmup.maximumChamberC=s.maximumC;
+ if(s.maximumC>_warmup.maximumChamberC)_warmup.maximumChamberC=s.maximumC;\n _warmup.maximumOvershootC=_warmup.maximumChamberC>_targetC?_warmup.maximumChamberC-_targetC:0.0f;
  if(isfinite(ambient))_warmup.ambientToChamberRiseC=s.averageC-ambient;
  const bool inBand=s.minimumC>=_targetC-_toleranceC&&s.maximumC<=_targetC+_toleranceC;
  if(inBand){
