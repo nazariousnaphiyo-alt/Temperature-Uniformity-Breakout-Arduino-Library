@@ -19,7 +19,7 @@ bool TU_BoardServices::takeUp(){bool v=_up;_up=false;return v;}
 bool TU_BoardServices::beginLog(){
  if(!_sdReady)return false;if(_logging)return true;
  _log=SD.open("TEMPLOG.CSV",FILE_WRITE);if(!_log)return false;
- if(_log.size()==0)_log.println(F("elapsed_ms,target_C,tolerance_C,sensor_id,role,location,temp_C,raw_adc,status,deviation_avg_C,deviation_target_C,within_target,min_C,max_C,avg_C,spread_C,warmup_ms,stable"));
+ if(_log.size()==0)_log.println(F("elapsed_ms,target_C,tolerance_C,sensor_id,role,location,temp_C,raw_adc,status,deviation_avg_C,deviation_target_C,within_target,min_C,max_C,avg_C,spread_C,warmup_ms,stable,max_overshoot_C,stability_spread_C"));
  _logging=true;_logStartedMs=millis();return true;
 }
 void TU_BoardServices::endLog(){if(_log){_log.flush();_log.close();}_logging=false;}
