@@ -8,9 +8,10 @@ TU_AnalogMux4067::TU_AnalogMux4067()
 bool TU_AnalogMux4067::begin(uint8_t signalPin, uint8_t s0Pin,
                              uint8_t s1Pin, uint8_t s2Pin,
                              uint8_t s3Pin, uint16_t adcMax) {
-  if (adcMax == 0 || s0Pin == s1Pin || s0Pin == s2Pin ||
-      s0Pin == s3Pin || s1Pin == s2Pin || s1Pin == s3Pin ||
-      s2Pin == s3Pin) {
+  if (adcMax == 0 || signalPin == s0Pin || signalPin == s1Pin ||
+      signalPin == s2Pin || signalPin == s3Pin ||
+      s0Pin == s1Pin || s0Pin == s2Pin || s0Pin == s3Pin ||
+      s1Pin == s2Pin || s1Pin == s3Pin || s2Pin == s3Pin) {
     _ready = false;
     return false;
   }
