@@ -39,7 +39,7 @@ void TU_BoardServices::logSample(uint32_t ms,float target,float tol,const TU::Se
  }
  _log.flush();
 }
-void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w,float target,float tol){
+void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::SensorReading *r,const TU::SensorAssessment *a,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w,float target,float tol){
  _oled.clear();_oled.setCursor(0,0);
  if(page==0){
   _oled.println(F("TEMP UNIFORMITY"));
@@ -47,9 +47,16 @@ void TU_BoardServices::render(uint8_t page,const TU::SensorConfig *c,const TU::S
   if(s.valid){_oled.print(F("Avg: "));_oled.println(s.averageC,2);_oled.print(F("Min/Max: "));_oled.print(s.minimumC,1);_oled.print('/');_oled.println(s.maximumC,1);_oled.print(F("Spread: "));_oled.println(s.spreadC,2);}else _oled.println(F("No chamber data"));
   _oled.print(F("Test: "));_oled.println(w.running?F("RUNNING"):(w.stable?F("STABLE"):(w.timedOut?F("TIMEOUT"):F("IDLE"))));
   _oled.print(F("SD: "));_oled.println(_logging?F("LOGGING"):(_sdReady?F("READY"):F("NO CARD")));
- }else if(page==1){
-  _oled.println(F("SENSOR READINGS"));
-  for(uint8_t i=0;i<n&&i<6;++i){_oled.print(c[i].location);_oled.print(':');if(r[i].valid){_oled.print(r[i].temperatureC,1);_oled.println(F(" C"));}else _oled.println(F("FAULT"));}
+ }else if(page==1||page==2){
+  uint8_t first=page==1?0:5;uint8_t last=page==1?5:9;
+  _oled.println(page==1?F("SENSORS 1-5"):F("SENSORS 6-9"));
+  for(uint8_t i=first;i<n&&i<last;++i){
+   _oled.print(c[i].location);_oled.print(':');
+   if(r[i].valid){_oled.print(r[i].temperatureC,1);_oled.print('C');}
+   else _oled.print(F("FAULT"));
+   if(c[i].role==TU::SENSOR_CHAMBER&&a[i].valid)_oled.println(a[i].withinTarget?F(" OK"):F(" OUT"));
+   else _oled.println();
+  }
  }else{
   _oled.println(F("TEST SETTINGS"));
   _oled.print(F("Target: "));_oled.println(target,1);
