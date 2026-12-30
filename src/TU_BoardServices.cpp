@@ -1,7 +1,7 @@
 #include "TU_BoardServices.h"
 #include "TU_BoardConfig.h"
 #include <Wire.h>
-TU_BoardServices::TU_BoardServices():_sdReady(false),_logging(false),_ok(false),_down(false),_up(false),_lastOk(false),_lastDown(false),_lastUp(false),_lastDebounce(0){}
+TU_BoardServices::TU_BoardServices():_sdReady(false),_logging(false),_ok(false),_down(false),_up(false),_lastOk(false),_lastDown(false),_lastUp(false),_lastDebounce(0),_logStartedMs(0){}
 bool TU_BoardServices::begin(){
  pinMode(TUBoard::BUTTON_1,INPUT_PULLUP);pinMode(TUBoard::BUTTON_2,INPUT_PULLUP);pinMode(TUBoard::BUTTON_3,INPUT_PULLUP);
  Wire.begin();_oled.begin(&Adafruit128x64,0x3C);_oled.setFont(Adafruit5x7);_oled.clear();_oled.println(F("Temp Uniformity"));
@@ -19,20 +19,22 @@ bool TU_BoardServices::takeUp(){bool v=_up;_up=false;return v;}
 bool TU_BoardServices::beginLog(){
  if(!_sdReady)return false;if(_logging)return true;
  _log=SD.open("TEMPLOG.CSV",FILE_WRITE);if(!_log)return false;
- if(_log.size()==0)_log.println(F("ms,target_C,tolerance_C,sensor_id,role,location,temp_C,raw_adc,status,min_C,max_C,avg_C,spread_C,warmup_ms,stable"));
- _logging=true;return true;
+ if(_log.size()==0)_log.println(F("elapsed_ms,target_C,tolerance_C,sensor_id,role,location,temp_C,raw_adc,status,deviation_avg_C,deviation_target_C,within_target,min_C,max_C,avg_C,spread_C,warmup_ms,stable"));
+ _logging=true;_logStartedMs=millis();return true;
 }
 void TU_BoardServices::endLog(){if(_log){_log.flush();_log.close();}_logging=false;}
 bool TU_BoardServices::isLogging()const{return _logging;}
 bool TU_BoardServices::sdAvailable()const{return _sdReady;}
-void TU_BoardServices::logSample(uint32_t ms,float target,float tol,const TU::SensorConfig *c,const TU::SensorReading *r,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w){
+void TU_BoardServices::logSample(uint32_t ms,float target,float tol,const TU::SensorConfig *c,const TU::SensorReading *r,const TU::SensorAssessment *a,uint8_t n,const TU::ChamberStatistics &s,const TU::WarmupResult &w){
  if(!_logging||!_log)return;
  for(uint8_t i=0;i<n;++i){
   _log.print(ms);_log.print(',');_log.print(target,2);_log.print(',');_log.print(tol,2);_log.print(',');
   _log.print((uint8_t)c[i].sensorId+1);_log.print(',');_log.print(c[i].role==TU::SENSOR_AMBIENT?F("ambient"):F("chamber"));_log.print(',');
   _log.print(c[i].location);_log.print(',');if(r[i].valid)_log.print(r[i].temperatureC,2);_log.print(',');
   _log.print(r[i].rawADC);_log.print(',');_log.print((uint8_t)r[i].status);_log.print(',');
-  if(s.valid){_log.print(s.minimumC,2);_log.print(',');_log.print(s.maximumC,2);_log.print(',');_log.print(s.averageC,2);_log.print(',');_log.print(s.spreadC,2);}else _log.print(F(",,,,"));
+  if(a[i].valid){_log.print(a[i].deviationFromAverageC,2);_log.print(',');_log.print(a[i].deviationFromTargetC,2);_log.print(',');_log.print(a[i].withinTarget?1:0);}else _log.print(F(",,,"));
+  _log.print(',');
+  if(s.valid){_log.print(s.minimumC,2);_log.print(',');_log.print(s.maximumC,2);_log.print(',');_log.print(s.averageC,2);_log.print(',');_log.print(s.spreadC,2);}else _log.print(F(",,,"));
   _log.print(',');_log.print(w.elapsedMs);_log.print(',');_log.println(w.stable?1:0);
  }
  _log.flush();
