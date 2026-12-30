@@ -31,7 +31,7 @@ bool TU_SensorManager::addSensor(uint8_t muxChannel, TU::SensorRole role,
                                  float seriesResistanceOhms,
                                  TU::DividerOrientation divider) {
   if (_count >= TU::MAX_SENSORS || muxChannel > 15 || location == nullptr ||
-      location[0] == '\\0' || !isfinite(nominalResistanceOhms) ||
+      location[0] == '\0' || !isfinite(nominalResistanceOhms) ||
       !isfinite(beta) || !isfinite(nominalTemperatureC) ||
       !isfinite(seriesResistanceOhms) || nominalResistanceOhms <= 0.0f ||
       beta <= 0.0f || nominalTemperatureC <= -273.15f ||
