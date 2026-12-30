@@ -15,6 +15,7 @@ jobs:
         run: |
           arduino-cli core update-index
           arduino-cli core install arduino:megaavr
-          arduino-cli lib install SSD1306Ascii\n          arduino-cli lib install SD
+          arduino-cli lib install SSD1306Ascii
+          arduino-cli lib install SD
       - name: Compile standalone example for Nano Every
         run: arduino-cli compile --fqbn arduino:megaavr:nona4809 --library . examples/BasicSensorRead
